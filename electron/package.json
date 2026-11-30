@@ -1,0 +1,22 @@
+{
+  "name": "xg2010g-toolkit",
+  "version": "1.0.0",
+  "main": "XG2010G_Toolkit.js",
+  "private": true,
+  "description": "XG2010G 刷机工具箱（备份 / 刷写 / 整片恢复 / 免拆引导）",
+  "author": "local",
+  "build": {
+    "appId": "cn.xg2010g.toolkit",
+    "productName": "XG2010G-Toolkit",
+    "asar": true,
+    "files": ["XG2010G_Toolkit.js", "layouts/**/*", "package.json"],
+    "win": { "signAndEditExecutable": false, "target": [{ "target": "portable", "arch": ["x64"] }] },
+    "portable": { "artifactName": "XG2010G_Toolkit.exe" },
+    "compression": "normal"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  }
+}
+

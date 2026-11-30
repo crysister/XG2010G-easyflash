@@ -1,0 +1,15 @@
+{
+  "name": "xr2010g-stock",
+  "description": "Stock 512 MiB NAND layout as published by the factory firmware (7 roles). Unavailable parts are filled with 0xFF.",
+  "total_bytes": 536870912,
+  "fill": 255,
+  "parts": [
+    {"role": "bootloader",     "kind": "mtd", "name": "bootloader",     "offset": 0,         "length": 2097152},
+    {"role": "uenv",           "kind": "mtd", "name": "uenv",           "offset": 2097152,   "length": 2097152},
+    {"role": "dsd",            "kind": "mtd", "name": "dsd",            "offset": 4194304,   "length": 2097152},
+    {"role": "tclinux",        "kind": "mtd", "name": "tclinux",        "offset": 6291456,   "length": 67108864},
+    {"role": "tclinux_slave",  "kind": "mtd", "name": "tclinux_slave",  "offset": 73400320,  "length": 67108864},
+    {"role": "system",         "kind": "mtd", "name": "system",         "offset": 140509184, "length": 327155712},
+    {"role": "reserved_bmt",   "kind": "mtd", "name": "reserved_bmt",   "offset": 467664896, "length": 69206016}
+  ]
+}

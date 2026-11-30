@@ -1,0 +1,28 @@
+# 构建产物 / 依赖 / 本地数据
+node_modules/
+dist/
+out/
+release/
+*.exe
+*.msi
+*.7z
+
+# Python
+__pycache__/
+*.py[cod]
+*.spec
+build/
+
+# 本地备份与固件（体积大且含设备身份数据，绝不入库）
+*.bin
+*.itb
+Backups/
+backups/
+*.tar.gz
+
+# 截图/临时
+_t/
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
