@@ -21,6 +21,7 @@ Mechanism (all local, nothing downloaded):
 from __future__ import annotations
 
 import hashlib
+import secrets
 import io
 import json
 import os
@@ -52,13 +53,14 @@ LOG=$BASE/log.txt
 PC_IP=${XRFLASH_PC_IP:-__PC_IP__}
 PC_PORT=${XRFLASH_PC_PORT:-__PC_PORT__}
 MODE="__MODE__"
+RUN_ID="__RUN_ID__"
 DO_BACKUP="__DO_BACKUP__"
 DO_REBOOT="__DO_REBOOT__"
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> $LOG; }
 
 [ -d "$STATE" ] || mkdir -p "$STATE"
-[ -f "$STATE/done" ] && exit 0
+[ -f "$STATE/done" ] && [ "$(cat "$STATE/done" 2>/dev/null)" = "$RUN_ID" ] && exit 0
 [ -f "$STATE/running" ] && exit 0
 touch "$STATE/running"
 log "=== xrflash bootstrap start (mode=$MODE), uname: $(uname -a 2>/dev/null) ==="
@@ -125,10 +127,14 @@ if [ "$MODE" = "probe" ]; then
 		cat /proc/partitions 2>/dev/null
 	} > "$STATE/probe.txt"
 	log "probe written to $STATE/probe.txt; no flash was touched"
+	if [ -n "$PC_IP" ]; then
+		printf 'XB1 ping 0 %s\n' "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" | nc -w 5 "$PC_IP" "$PC_PORT" 2>/dev/null || true
+		log "probe ping sent to $PC_IP:$PC_PORT"
+	fi
 	if [ "$DO_REBOOT" = "1" ]; then
 		sync; log "rebooting"; sleep 2; reboot
 	fi
-	touch "$STATE/done"; rm -f "$STATE/running"
+	echo "$RUN_ID" > "$STATE/done"; rm -f "$STATE/running"
 	exit 0
 fi
 
@@ -201,7 +207,7 @@ fi
 
 sync
 log "all writes done"
-touch "$STATE/done"
+echo "$RUN_ID" > "$STATE/done"
 rm -f "$STATE/running"
 if [ "$DO_REBOOT" = "1" ]; then
 	log "rebooting into the new image"
@@ -272,7 +278,7 @@ def _render(plan: Plan) -> tuple[str, str]:
     script = (RUNNER
               .replace("__PC_IP__", plan.pc_ip)
               .replace("__PC_PORT__", str(plan.pc_port))
-              .replace("__MODE__", plan.mode)
+              .replace("__MODE__", plan.mode).replace("__RUN_ID__", secrets.token_hex(8))
               .replace("__DO_BACKUP__", "1" if plan.backup else "0")
               .replace("__DO_REBOOT__", "1" if plan.reboot else "0")
               .replace("__IMAGE_COUNT__", str(len(plan.entries)))

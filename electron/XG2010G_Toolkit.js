@@ -603,13 +603,14 @@ LOG=$BASE/log.txt
 PC_IP=\${XRFLASH_PC_IP:-__PC_IP__}
 PC_PORT=\${XRFLASH_PC_PORT:-__PC_PORT__}
 MODE="__MODE__"
+RUN_ID="__RUN_ID__"
 DO_BACKUP="__DO_BACKUP__"
 DO_REBOOT="__DO_REBOOT__"
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> $LOG; }
 
 [ -d "$STATE" ] || mkdir -p "$STATE"
-[ -f "$STATE/done" ] && exit 0
+[ -f "$STATE/done" ] && [ "$(cat "$STATE/done" 2>/dev/null)" = "$RUN_ID" ] && exit 0
 [ -f "$STATE/running" ] && exit 0
 touch "$STATE/running"
 log "=== xrflash bootstrap start (mode=$MODE), uname: $(uname -a 2>/dev/null) ==="
@@ -669,8 +670,12 @@ if [ "$MODE" = "probe" ]; then
 \t\tcat /proc/mtd 2>/dev/null
 \t} > "$STATE/probe.txt"
 \tlog "probe written; no flash was touched"
+\tif [ -n "$PC_IP" ]; then
+\t\tprintf 'XB1 ping 0 %s\n' "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" | nc -w 5 "$PC_IP" "$PC_PORT" 2>/dev/null || true
+\t\tlog "probe ping sent to $PC_IP:$PC_PORT"
+\tfi
 \tif [ "$DO_REBOOT" = "1" ]; then sync; log "rebooting"; sleep 2; reboot; fi
-\ttouch "$STATE/done"; rm -f "$STATE/running"; exit 0
+\techo "$RUN_ID" > "$STATE/done"; rm -f "$STATE/running"; exit 0
 fi
 
 . $BASE/plan.sh
@@ -728,7 +733,7 @@ fi
 
 sync
 log "all writes done"
-touch "$STATE/done"; rm -f "$STATE/running"
+echo "$RUN_ID" > "$STATE/done"; rm -f "$STATE/running"
 if [ "$DO_REBOOT" = "1" ]; then log "rebooting"; sleep 2; reboot; fi
 exit 0
 `;
@@ -782,6 +787,7 @@ function buildBundle(o) {
     .replace('__PC_IP__', o.pcIp || '192.168.0.2')
     .replace('__PC_PORT__', String(o.pcPort || 52010))
     .replace('__MODE__', mode)
+    .replace('__RUN_ID__', crypto.randomBytes(8).toString('hex'))
     .replace('__DO_BACKUP__', o.backup ? '1' : '0')
     .replace('__DO_REBOOT__', o.reboot === false ? '0' : '1')
     .replace('__IMAGE_COUNT__', String(entries.length))
@@ -843,6 +849,7 @@ function serveBackup(o) {
           const f = line.split(' ');
           if (f.length !== 4 || f[0] !== 'XB1') { if (o.log) o.log('坏头部 ' + line.slice(0, 60)); sock.destroy(); return; }
           name = f[1]; need = Number(f[2]); expected = f[3];
+          if (name === 'ping') { if (o.log) o.log('设备探针已执行（ping）'); doneResolve({ dir, parts, bytes: total, ping: true }); sock.end(); return; }
           if (name === 'end') {
             sock.end();
             doneResolve({ dir, parts, bytes: total });
@@ -1235,7 +1242,8 @@ $('stGo').onclick=async()=>{
   if(!await call('confirm',{msg:'将登录原厂页面并上传，设备随后重启。确认这是你自己的设备？'})) return;
   const r=await call('bootstrap:push',{bundle:picked.bundle,password:$('stPwd').value,host:$('stHost').value,pin:$('stPin').value||null,backupDir:$('boBackup').checked?picked.dir:null});
   log('上传 HTTP '+r.upload.status+' '+r.upload.response);
-  if(r.backup) log('备份完成: '+r.backup.parts.length+' 个分区 / '+r.backup.bytes+' 字节 / '+r.backup.dir);
+  if(r.backup && r.backup.ping) log('探针已执行（收到设备 ping）——原厂通道可用');
+  else if(r.backup) log('备份完成: '+r.backup.parts.length+' 个分区 / '+r.backup.bytes+' 字节 / '+r.backup.dir);
 };
 
 log('就绪。真机：接 LAN4，电脑设 192.168.255.2/24，连接 → 备份 → 刷写。');

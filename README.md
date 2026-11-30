@@ -103,6 +103,7 @@ docs/       协议契约、免拆引导、移植方法、固件分析、界面�
 | [docs/BOOTSTRAP.md](docs/BOOTSTRAP.md) | 免拆引导：三命令流程、包结构、安全规则、限制 |
 | [docs/PORTING.md](docs/PORTING.md) | 把这套原理搬到别的机型：三层模型、反查清单、验证顺序 |
 | [docs/STOCK-ANALYSIS.md](docs/STOCK-ANALYSIS.md) | 原厂 512 MiB dump 的结构、分区、AXON 中间件、升级链 |
+| [docs/TESTING.md](docs/TESTING.md) | 测试教程：L1 自检 / L2 payload 仿真 / L3 真机刷机模式 / L4 免真机免拆引导 |
 
 ## 测试
 

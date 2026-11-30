@@ -211,6 +211,8 @@ def build_parser():
     run.add_argument("--no-reboot", dest="reboot", action="store_false")
     run.add_argument("--force", action="store_true")
     run.add_argument("--backup-dir")
+    run.add_argument("--listen", action="store_true",
+                     help="即使不备份也开监听，用于接收探针 ping")
     run.add_argument("--port-listen", dest="port_http", type=int, default=443)
     run.add_argument("--listen-port", dest="port", type=int, default=52010)
     run.add_argument("--expect-ip", default="192.168.0.1")
