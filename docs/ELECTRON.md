@@ -11,10 +11,10 @@ Electron 只是运行时（和浏览器一样），不参与业务逻辑。
 
 ## 直接运行
 
-本目录已经装好 Electron：
+安装依赖后：
 
 ```bat
-node_modules\electron\dist\electron.exe XG2010G_Toolkit.js
+npx electron .
 ```
 
 或（任何有 Electron 的环境）：
@@ -61,7 +61,7 @@ npm i -D electron-builder
 npx electron-builder --win portable
 ```
 
-`dist\*.exe` 就是单文件可执行程序（约 80–100 MB，内含 Electron）。不打包也能直接用上面的命令运行。
+`dist\XG2010G_Toolkit.exe` 就是单文件可执行程序（约 70 MB，内含 Electron）。不打包也能直接用 `npx electron .` 运行。
 
 ## 已知环境坑
 
@@ -100,3 +100,4 @@ npx electron-builder --win portable
 ``bat
 npx electron-builder --win portable --x64
 ``
+

@@ -40,7 +40,7 @@ xrflash/
 ## 快速开始
 
 ```bash
-cd tmp-xr2010g/xrflash
+cd python
 
 # 0) 先跑自测（不需要硬件）
 python -m xrflash.selftest
